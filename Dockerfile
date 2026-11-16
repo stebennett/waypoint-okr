@@ -1,5 +1,5 @@
 # Stage 1: Dependencies
-FROM node:22-alpine AS deps
+FROM node:26-alpine AS deps
 # Build tools let better-sqlite3 compile if no prebuilt musl binary is available
 RUN apk add --no-cache libc6-compat openssl python3 make g++
 WORKDIR /app
@@ -8,7 +8,7 @@ COPY package.json package-lock.json* ./
 RUN npm ci --legacy-peer-deps
 
 # Stage 2: Builder
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 RUN apk add --no-cache openssl
 WORKDIR /app
 
@@ -22,7 +22,7 @@ RUN npx prisma generate
 RUN npm run build
 
 # Stage 3: Prisma CLI for running migrations at container start
-FROM node:22-alpine AS migrator
+FROM node:26-alpine AS migrator
 WORKDIR /migrator
 
 COPY package-lock.json ./
@@ -32,7 +32,7 @@ RUN PRISMA_VERSION=$(node -p "require('./package-lock.json').packages['node_modu
  && npm install --omit=dev --no-audit --no-fund prisma@$PRISMA_VERSION dotenv@$DOTENV_VERSION
 
 # Stage 4: Runner
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 RUN apk add --no-cache openssl
 WORKDIR /app
 
